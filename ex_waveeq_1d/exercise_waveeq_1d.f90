@@ -67,8 +67,8 @@ program exercise_wave1d
     x = (/ (xmin + dx*(i-1), i=1,nx) /)
     t = (/ (tstart + dt*(i-1), i=1,nt) /)
 !   check arrays
-!    write(*,'(1pe12.5)') (x(i), i=1,nx)
-!    write(*,'(1pe12.5)') (t(i), i=1,nt)
+!   write(*,'(1pe12.5)') (x(i), i=1,nx)
+!   write(*,'(1pe12.5)') (t(i), i=1,nt)
 
 ! --- output parameters
     allocate(tout(nout))
@@ -88,14 +88,14 @@ program exercise_wave1d
     eta(nx+1,1) = eta(nx,1) ! right margin
     eta(:,0) = eta(:,1)     ! eta(x,t(j-1)) = eta(x,t(j)) for j = 1
 !   check initial surface
-!    write(*,'(1pe12.5)') (eta(:,1), i=0,nx+1)
+!   write(*,'(1pe12.5)') (eta(:,1), i=0,nx+1)
 
 ! --- integration
     lambda = c*dt/dx
     do j = 1,nt-1
         do i = 1,nx
             ! --- main 
-            eta(i,j+1) = !!! Please write the appropriate code here. !!!
+            eta(i,j+1) = 2*(1 - lambda**2) * eta(i,j) + lambda**2 *(eta(i+1,j) + eta(i-1,j)) - eta(i,j-1)
             ! --- error checker
             if (eta(i,j+1) /= eta(i,j+1)) goto 98
             ! --- tolerance

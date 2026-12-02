@@ -79,7 +79,7 @@ program exercise_wave1d
 
 ! --- initial condition set
 !!!! 6.2, 2) set your favorite initial shape.
-    eta(1:nx,1) = exp(-5*(x(:)-2.0d0)**2)
+    eta(1:nx,1) = exp(-2*x(:)**2)
 !!!!
     do i = 1,nx
         if (abs(eta(i,1)) <= epsilon(eta(i,1))) eta(i,1) = 0.0d0

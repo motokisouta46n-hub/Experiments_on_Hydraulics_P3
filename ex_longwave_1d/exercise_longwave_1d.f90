@@ -64,7 +64,7 @@ program exercise_longwave1d
     real(kind=8), parameter :: amp = 0.1d0          ! wave amplitude
     real(kind=8), allocatable :: x(:), t(:)
     real(kind=8), allocatable :: h(:), etamax(:)
-    real(kind=8), allocatable :: eta_in(:)
+    real(kind=8), allocatable :: eta_in(:), eta_green(:)
     real(kind=8), allocatable :: M(:,:), D(:,:), eta(:,:)
 ! --- temporary variables for convenience
     real(kind=8) :: D_u, udMdx, Ddedx
@@ -90,7 +90,7 @@ program exercise_longwave1d
 
 ! --- allocation
     allocate(x(nx), t(nt))
-    allocate(h(nx), etamax(nx))
+    allocate(h(nx), etamax(nx),eta_green(nx))
     allocate(eta_in(nt))
     allocate(M(nx+1,nt), D(nx,nt), eta(nx,nt))
 
@@ -131,13 +131,19 @@ program exercise_longwave1d
     D(:,1) = h(:) + eta(:,1)
     etamax(:) = 0.0d0
 
+! --- green`s law---
+do i = 1,nx
+    eta_green(i) = amp *(h0/h(i))**0.25d0
+enddo
+
+
 ! --- integration
     do j = 1,nt-1
         ! --- momentum
         do i = 2,nx
-            D_u = !!! Please write the appropriate code here. !!!
-            Ddedx = !!! Please write the appropriate code here. !!!
-            udMdx = !!! Please write the appropriate code here. !!!
+            D_u = (D(i,j) + D(i-1,j))/2.0d0
+            Ddedx = D_u * (eta(i,j)-eta(i-1,j))/dx
+            udMdx = M(i,j)/D_u * 1/(2.0d0*dx)*(M(i+1,j) - M(i-1,j))
             M(i,j+1) = M(i,j) - dt*(udMdx + g*Ddedx)
             ! --- error checker
             if (M(i,j+1) /= M(i,j+1)) goto 97
@@ -154,7 +160,7 @@ program exercise_longwave1d
 
         ! --- continuity
         do i = 1,nx
-            dMdx_e = !!! Please write the appropriate code here. !!!
+            dMdx_e = (M(i+1,j+1) - M(i,j+1))/dx
             eta(i,j+1) = eta(i,j) - dt*dMdx_e
         enddo
         ! --- incident wave from the west boundary
@@ -196,7 +202,9 @@ program exercise_longwave1d
 
     ! -- eta max
     open(unit=fid_h, file='eta_max.dat', status='replace', action='write', err=99)
-    write(fid_h,'(2(1pe9.3, 1x))') (x(i), etamax(i), i=1,nx)
+    write(fid_h,'(A)') "# x, eta_max, eta_green"
+    write(fid_h,'(3(1pe9.3, 1x))') (x(i), etamax(i), eta_green(i), i=1,nx)
+
     close(fid_h)
 
 ! --- deallocate

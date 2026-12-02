@@ -1,5 +1,5 @@
 file_in = "./wave1d_output.dat"
-file_out = "wave1d.png"
+file_out = "wave1d_e20.png"
 dt = 0.2
 
 set terminal png

@@ -1,5 +1,5 @@
 file_in = "./wave1d_output.dat"
-file_out = "wave1d.gif"
+file_out = "wave1d_e20.gif"
 
 set terminal pdfcairo color enhanced
 set xrange [-10.5:10.5]
